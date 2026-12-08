@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Meditation Steps Armenia: gold lotus on the site's deep purple (styles.css palette) -->
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#241a45"/>
+      <stop offset="1" stop-color="#0f0a1f"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="10" x2="0" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0c896"/>
+      <stop offset="1" stop-color="#b8864e"/>
+    </linearGradient>
+    <path id="petal" d="M32 47 C21 37 23 22 32 10 C41 22 43 37 32 47 Z"/>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <g fill="url(#gold)" stroke="#1a1430" stroke-width="1.6" stroke-linejoin="round">
+    <use href="#petal" transform="rotate(-70 32 47) scale(1 0.78) translate(0 13.3)"/>
+    <use href="#petal" transform="rotate(70 32 47) scale(1 0.78) translate(0 13.3)"/>
+    <use href="#petal" transform="rotate(-35 32 47) scale(1 0.9) translate(0 5.2)"/>
+    <use href="#petal" transform="rotate(35 32 47) scale(1 0.9) translate(0 5.2)"/>
+    <use href="#petal"/>
+  </g>
+  <path d="M13 52 Q32 58 51 52" fill="none" stroke="#d4a574" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
