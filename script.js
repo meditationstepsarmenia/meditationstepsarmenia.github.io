@@ -27,6 +27,8 @@ const socialLinksYoutubeYogaScience = document.querySelector('.youtube-yoga-scie
 const teachers = document.querySelector('.teachers');
 const teacherDadaYukteshvara = document.querySelector('.teacher_dada_yukteshvara');
 const teacherDidiAnandaSanjana = document.querySelector('.teacher_didi_ananda_sanjana');
+const teacherDadaVijitatmananda = document.querySelector('.teacher_dada_vijitatmananda');
+const nationalityArmenian = document.querySelectorAll('.nationality_armenian');
 const instructors = document.querySelector('.instructors');
 const instructorNarek = document.querySelector('.instructor_narek');
 const instructorVardan = document.querySelector('.instructor_vardan');
@@ -116,6 +118,8 @@ const updateContent = (lang) => {
         {e: teachers, v: tr.teachers[lang]},
         {e: teacherDadaYukteshvara, v: tr.teacher_dada_yukteshvara[lang]},
         {e: teacherDidiAnandaSanjana, v: tr.teacher_didi_ananda_sanjana[lang]},
+        {e: teacherDadaVijitatmananda, v: tr.teacher_dada_vijitatmananda[lang]},
+        ...Array.from(nationalityArmenian, e => ({e, v: tr.nationality_armenian[lang]})),
         {e: instructors, v: tr.instructors[lang]},
         {e: instructorNarek, v: tr.instructor_narek[lang]},
         {e: instructorVardan, v: tr.instructor_vardan[lang]},

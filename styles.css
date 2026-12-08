@@ -927,6 +927,15 @@ h2::after {
   letter-spacing: 0.02em;
 }
 
+/* Nationality line under a teacher's name; pulled up to sit with the name */
+.teacher-nationality {
+  margin-top: -0.75rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
 /* ============ Events ============ */
 
 #events-container {

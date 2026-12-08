@@ -1011,6 +1011,27 @@ Le cours comprend :
         de: "Didi Ananda Sanjana",
         fr: "Didi Ananda Sanjana",
     },
+    teacher_dada_vijitatmananda: {
+        en: "Dada Vijitatmananda",
+        ru: "Дада Виджитатмананда",
+        am: "Դադա Վիջիտատմանանդա",
+        ka: "დადა ვიჯიტატმანანდა",
+        hi: "दादा विजितात्मानंद",
+        es: "Dada Vijitatmananda",
+        de: "Dada Vijitatmananda",
+        fr: "Dada Vijitatmananda",
+    },
+    // Nationality shown under a teacher's name
+    nationality_armenian: {
+        en: "Armenian",
+        ru: "Армянин",
+        am: "Հայ",
+        ka: "სომეხი",
+        hi: "आर्मेनियाई",
+        es: "Armenio",
+        de: "Armenier",
+        fr: "Arménien",
+    },
     instructors:  {
         en: "Instructors",
         ru: "Инструкторы",
