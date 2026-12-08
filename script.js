@@ -168,7 +168,9 @@ const renderEvents = (upcomingEvents) => {
     const eventsContainer = document.getElementById('events-container');
     if (!eventsContainer || upcomingEvents.length === 0) return;
 
-    eventsContainer.appendChild(makeEl('h2', 'events-header', tr.events_header[currentLanguage]));
+    const eventsHeader = makeEl('h2', 'events-header', tr.events_header[currentLanguage]);
+    eventsContainer.appendChild(eventsHeader);
+    makeHeadingLink(eventsHeader);
     const wrapper = makeEl('div', 'events-wrapper');
 
     renderedEvents = upcomingEvents.slice(0, MAX_EVENTS_SHOWN).map(event => {
@@ -201,5 +203,44 @@ const renderEvents = (upcomingEvents) => {
     eventsContainer.appendChild(wrapper);
 };
 
+/* ============ Section links (index.html#events, #contact, #about, ...) ============ */
+
+// Keep linked sections clear of the fixed site header, whatever its height
+const siteHeader = document.querySelector('.site-header');
+if (siteHeader)
+    new ResizeObserver(() => document.documentElement.style
+        .setProperty('--header-h', `${siteHeader.offsetHeight}px`)).observe(siteHeader);
+
+// A section heading becomes a link to its section: clicking it scrolls there,
+// puts #id in the address bar (keeping ?lang=) and copies that link to share.
+// Text stays a plain text node, since language switches replace textContent.
+function makeHeadingLink(heading) {
+    const section = heading.closest('section[id]');
+    if (!section || heading.classList.contains('section-anchor')) return;
+    heading.classList.add('section-anchor');
+    heading.tabIndex = 0;
+    heading.setAttribute('role', 'link');
+    const follow = () => {
+        const url = new URL(window.location);
+        url.hash = section.id;
+        history.replaceState(null, '', url);
+        section.scrollIntoView({ behavior: 'smooth' });
+        navigator.clipboard?.writeText(url.href).then(() => {
+            heading.classList.add('is-copied');
+            setTimeout(() => heading.classList.remove('is-copied'), 1500);
+        }, () => {});
+    };
+    heading.addEventListener('click', follow);
+    heading.addEventListener('keydown', e => { if (e.key === 'Enter') follow(); });
+}
+document.querySelectorAll('section[id] > h1, section[id] > h2').forEach(makeHeadingLink);
+
+// Opening a #section link: the events load later and push the sections below
+// them down, so scroll to the target again once they're in place.
+const scrollToHashTarget = () => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+};
+
 // Events come live from the Google Sheet (see events.js) on every page load
-loadEvents().then(renderEvents);
+loadEvents().then(renderEvents).then(scrollToHashTarget);

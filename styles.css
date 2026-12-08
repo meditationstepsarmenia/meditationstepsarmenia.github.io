@@ -2115,3 +2115,45 @@ footer {
     height: 168px;
   }
 }
+
+/* ============ Section links ============ */
+/* Headings of sections with an id link to them (script.js makeHeadingLink).
+   Opening index.html#events etc. stops below the fixed header. */
+
+section[id] {
+  scroll-margin-top: calc(var(--header-h, 4.5rem) + 1rem);
+}
+
+.section-anchor {
+  cursor: pointer;
+  width: fit-content;
+  margin-inline: auto;
+  position: relative;
+}
+
+/* Link icon left of the heading on hover/focus; a check once the link is copied */
+.section-anchor::before {
+  content: '\f0c1';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.45em;
+  position: absolute;
+  left: -1.8em;
+  top: 0.8em; /* em of the icon: ~centred on the first text line */
+  color: var(--c-gold);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.section-anchor:hover::before,
+.section-anchor:focus-visible::before {
+  opacity: 0.7;
+}
+.section-anchor.is-copied::before {
+  content: '\f00c';
+  opacity: 1;
+}
+.section-anchor:focus-visible {
+  outline: 1px solid var(--c-border-strong);
+  outline-offset: 0.4em;
+  border-radius: 4px;
+}
