@@ -784,6 +784,53 @@ export const tr = {
             fr: "jours",
         },
     },
+    // Event dates are built from these names (not the browser's date locale,
+    // which may lack some languages, e.g. Armenian). Months are in the form
+    // used with a day number (ru/am genitive). Weekdays start from Sunday.
+    // {weekday} {day} {month} {year} are filled in by script.js; `with_year`
+    // is used when the event is not in the current year.
+    event_date: {
+        months: {
+            en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+            am: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"],
+            ka: ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"],
+            hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्तूबर", "नवंबर", "दिसंबर"],
+            es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+            de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+            fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+        },
+        weekdays: {
+            en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            ru: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
+            am: ["կիրակի", "երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ"],
+            ka: ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"],
+            hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+            es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+            de: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+            fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+        },
+        pattern: {
+            en: "{weekday}, {day} {month}",
+            ru: "{weekday}, {day} {month}",
+            am: "{weekday}, {month} {day}",
+            ka: "{weekday}, {day} {month}",
+            hi: "{weekday}, {day} {month}",
+            es: "{weekday}, {day} de {month}",
+            de: "{weekday}, {day}. {month}",
+            fr: "{weekday} {day} {month}",
+        },
+        with_year: {
+            en: "{weekday}, {day} {month} {year}",
+            ru: "{weekday}, {day} {month} {year} г.",
+            am: "{weekday}, {year} թ. {month} {day}",
+            ka: "{weekday}, {day} {month}, {year}",
+            hi: "{weekday}, {day} {month} {year}",
+            es: "{weekday}, {day} de {month} de {year}",
+            de: "{weekday}, {day}. {month} {year}",
+            fr: "{weekday} {day} {month} {year}",
+        },
+    },
     who_we_are_header: {
         en: "About Meetups & Us",
         ru: "Про Встречи и Нас",

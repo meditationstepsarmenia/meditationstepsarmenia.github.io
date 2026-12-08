@@ -1,0 +1,4 @@
+# Local settings (the events sheet URL lives here and in GitHub Secrets)
+.env
+# Generated from .env / the EVENTS_SHEET_URL secret by scripts/write-config.mjs
+js/config.js

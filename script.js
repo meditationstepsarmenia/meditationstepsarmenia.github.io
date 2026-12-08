@@ -1,10 +1,12 @@
 import { tr } from './localization.js';
 import { getLang } from './js/nav.js';
+import { loadEvents } from './events.js';
 
 const currentDate = new Date();
-const upcomingEvents = events
-    .filter(event => new Date(event.dateTime) > currentDate)
-    .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+const MAX_EVENTS_SHOWN = 6;
+const EVENT_TIME_ZONE = 'Asia/Yerevan';
+// Rendered event cards, kept so a language switch can re-localize them
+let renderedEvents = [];
 // Select DOM elements
 const mainHeader = document.querySelector('.main-header');
 const heroTagline = document.querySelector('.hero__tagline');
@@ -46,42 +48,57 @@ const dayWord = (n, lang) => {
     return n === 1 ? tr.event_remaining.day[lang] : tr.event_remaining.days[lang];
 };
 
-const formatEventDateTime = (dateTimeStr, lang) => {
-    const date = new Date(dateTimeStr);
-    const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    const daysLeft = Math.round((startOfDay(date) - startOfDay(new Date())) / 86400000);
+// Calendar day of a moment in Yerevan, as a UTC timestamp (for day differences)
+const yerevanDay = d => {
+    const [y, m, day] = d.toLocaleDateString('en-CA', { timeZone: EVENT_TIME_ZONE }).split('-').map(Number);
+    return Date.UTC(y, m - 1, day);
+};
+
+const formatEventDateTime = (event, lang) => {
+    const daysLeft = Math.round((yerevanDay(event.start) - yerevanDay(new Date())) / 86400000);
     const remaining = daysLeft <= 0
         ? tr.event_remaining.today[lang]
         : lang === 'ru' && daysLeft === 1
             ? `${tr.event_remaining.in_prefix.ru}${tr.event_remaining.day.ru}` // "через день" — no numeral
             : `${tr.event_remaining.in_prefix[lang]}${daysLeft} ${dayWord(daysLeft, lang)}`;
-    const formattedDate = date.toLocaleString([], { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    return `${formattedDate} (${remaining})`;
+    // Month and weekday written out in the site language ("Sunday, 13 December"),
+    // so the date can't be misread as day/month vs month/day. Names come from
+    // tr.event_date, not the browser locale (which may lack e.g. Armenian).
+    // Year only when it isn't the current one. Times are 24-hour, as in Armenia.
+    const day = new Date(yerevanDay(event.start));
+    const names = tr.event_date;
+    const pattern = day.getUTCFullYear() === new Date(yerevanDay(new Date())).getUTCFullYear()
+        ? names.pattern[lang] : names.with_year[lang];
+    const formattedDate = pattern
+        .replace('{weekday}', names.weekdays[lang][day.getUTCDay()])
+        .replace('{day}', day.getUTCDate())
+        .replace('{month}', names.months[lang][day.getUTCMonth()])
+        .replace('{year}', day.getUTCFullYear());
+    const time = d => d.toLocaleTimeString('en-GB', { timeZone: EVENT_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const timeRange = event.end > event.start ? `${time(event.start)}–${time(event.end)}` : time(event.start);
+    return `${formattedDate}, ${timeRange} (${remaining})`;
 };
+
+// Title: Russian and Armenian have their own, every other language shows English
+const eventTitle = (event, lang) => event.title[lang] || event.title.en;
+
+// Known instructors (tr.instructor_<name>) are localized, others shown as typed
+const eventInstructor = (event, lang) =>
+    tr[`instructor_${event.instructor.toLowerCase()}`]?.[lang] ?? event.instructor;
 
 // Update content based on language
 const updateContent = (lang) => {
     const eventsHeader = document.querySelector('.events-header');
-    const descriptionElements = document.querySelectorAll('.event-description');
-    let resultArray = [];
-    for (const desc_element of descriptionElements) {
-        const matchingDescriptions = Object.values(event_descriptions).filter(
-            desc => desc.id === desc_element.id
-        )[0];
-        if (matchingDescriptions)
-            resultArray.push({
-                e: desc_element,
-                v: matchingDescriptions[lang]
-            });
+    const resultArray = [];
+    for (const { event, img, title, dateTime, instructor } of renderedEvents) {
+        img.alt = eventTitle(event, lang);
+        resultArray.push(
+            { e: title, v: eventTitle(event, lang) },
+            { e: dateTime, v: formatEventDateTime(event, lang) },
+            { e: instructor, v: eventInstructor(event, lang) },
+        );
     }
-    for (const dateTimeElement of document.querySelectorAll('.event-datetime')) {
-        if (dateTimeElement.dataset.dateTime)
-            resultArray.push({
-                e: dateTimeElement,
-                v: formatEventDateTime(dateTimeElement.dataset.dateTime, lang)
-            });
-    }
-    
+
     let elementsAndValues = [
         ...resultArray,
         {e: mainHeader, v: tr.main_header[lang]},
@@ -106,8 +123,8 @@ const updateContent = (lang) => {
         {e: footerNote, v: tr.footer[lang]},
         {e: footerCopyright, v: `${tr.footer_copyright[lang]} © ${currentDate.getFullYear()}`},
     ]
-    if (upcomingEvents.length > 0)
-        elementsAndValues.push({e: eventsHeader, v: tr.events_header[lang], logsOff: true})
+    if (eventsHeader)
+        elementsAndValues.push({e: eventsHeader, v: tr.events_header[lang]})
 
     for (const elementAndValue of elementsAndValues) {
         const value = elementAndValue.v
@@ -129,81 +146,60 @@ document.addEventListener('ms:languagechange', (e) => {
     updateContent(currentLanguage);
 });
 
-document.addEventListener('DOMContentLoaded', function() {
-    
+const makeEl = (tag, className, text = '') => {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
+};
+
+// Returns el wrapped in a new-tab link, or el itself when there is no href
+const withLink = (el, href) => {
+    if (!href) return el;
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.appendChild(el);
+    return a;
+};
+
+const renderEvents = (upcomingEvents) => {
     const eventsContainer = document.getElementById('events-container');
-    
-    if (upcomingEvents.length > 0) {
-        const header = document.createElement('h2');
-        header.textContent = tr.events_header[currentLanguage];
-        header.className = 'events-header';
-        eventsContainer.appendChild(header);
-        
-        // Create wrapper for flex layout
-        const wrapper = document.createElement('div');
-        wrapper.className = 'events-wrapper';
-        
-        let maxDisplayCount = 6
-        upcomingEvents.forEach(event => {
-            if (maxDisplayCount > 0 ) {
-                const eventDiv = document.createElement('div');
-                eventDiv.className = 'event-item';
-                
-                // Create image element
-                const img = document.createElement('img');
-                img.src = event.image;
-                img.alt = event.description[currentLanguage];
-                let link
-                if (event.link) {
-                    link = document.createElement('a');
-                    link.href = event.link;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    link.appendChild(img);
-                    eventDiv.appendChild(link);
-                } else
-                    eventDiv.appendChild(img);
-                
-                // Create description element
-                const desc = document.createElement('p');
-                desc.textContent = event.description[currentLanguage];
-                desc.className = 'event-description';
-                desc.id = event.description.id;
+    if (!eventsContainer || upcomingEvents.length === 0) return;
 
-                if (event.link) {
-                    // Add link to description
-                    const descLink = document.createElement('a');
-                    descLink.href = event.link;
-                    descLink.target = '_blank';
-                    descLink.rel = 'noopener noreferrer';
-                    descLink.appendChild(desc);
-                    eventDiv.appendChild(descLink);
-                } else
-                    eventDiv.appendChild(desc);
-                
-                // Create date time element
-                const dateTime = document.createElement('p');
-                dateTime.textContent = formatEventDateTime(event.dateTime, currentLanguage);
-                dateTime.dataset.dateTime = event.dateTime;
-                dateTime.className = 'event-datetime';
-                eventDiv.appendChild(dateTime);
+    eventsContainer.appendChild(makeEl('h2', 'events-header', tr.events_header[currentLanguage]));
+    const wrapper = makeEl('div', 'events-wrapper');
 
+    renderedEvents = upcomingEvents.slice(0, MAX_EVENTS_SHOWN).map(event => {
+        const eventDiv = makeEl('div', 'event-item');
 
-                if (event.location) {
-                    // Create location element
-                    const locationLink = document.createElement('a');
-                    locationLink.textContent = event.location.desc;
-                    locationLink.href = event.location.link;
-                    locationLink.className = 'event-location';
-                    locationLink.target = '_blank';
-                    locationLink.rel = 'noopener noreferrer';
-                    eventDiv.appendChild(locationLink);
-                }
-                
-                wrapper.appendChild(eventDiv); // Add to wrapper instead of directly to container
-            }
-            maxDisplayCount = maxDisplayCount - 1
-        });
-        eventsContainer.appendChild(wrapper);
-    }
-});
+        const img = document.createElement('img');
+        img.src = event.image;
+        img.alt = eventTitle(event, currentLanguage);
+        if (event.image) eventDiv.appendChild(withLink(img, event.link));
+
+        const title = makeEl('p', 'event-description', eventTitle(event, currentLanguage));
+        eventDiv.appendChild(withLink(title, event.link));
+
+        const dateTime = makeEl('p', 'event-datetime', formatEventDateTime(event, currentLanguage));
+        const instructor = makeEl('p', 'event-meta event-instructor', eventInstructor(event, currentLanguage));
+        eventDiv.append(dateTime, instructor);
+
+        if (event.price)
+            eventDiv.appendChild(makeEl('p', 'event-meta event-price', event.price));
+
+        if (event.location) {
+            const location = withLink(makeEl('span', '', event.location), event.locationLink);
+            location.classList.add('event-location');
+            eventDiv.appendChild(location);
+        }
+
+        wrapper.appendChild(eventDiv);
+        return { event, img, title, dateTime, instructor };
+    });
+    eventsContainer.appendChild(wrapper);
+};
+
+// Events come live from the Google Sheet (see events.js) on every page load
+loadEvents().then(renderEvents);

@@ -1059,6 +1059,28 @@ h2::after {
   color: var(--c-gold);
 }
 
+.event-meta {
+  font-size: 0.85rem;
+  color: var(--c-text-muted);
+  margin: 0 1.25rem 0.5rem;
+}
+
+/* Font Awesome icons: user, hand-holding-heart, location-dot */
+.event-instructor::before,
+.event-price::before,
+.event-location::before {
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  display: inline-block;
+  width: 1.2em;
+  margin-right: 0.4rem;
+}
+.event-instructor::before { content: '\f007'; }
+.event-price::before { content: '\f4be'; }
+.event-location::before { content: '\f3c5'; }
+
 /* ============ Subpages ============ */
 
 .page-hero {
